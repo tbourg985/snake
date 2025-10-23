@@ -1,6 +1,7 @@
+use image::ImageError;
 use macroquad::{prelude::*, window as macroq_window, color};
 use screen_size::get_primary_screen_size;
-use crate::{window, FULLSCREEN, NUM_COLUMNS, NUM_ROWS, SNAKE_HEAD_URI};
+use crate::{FULLSCREEN, NUM_COLUMNS, NUM_ROWS};
 enum ScreenMode {
     FULLSCREEN,
     WINDOWED { width: f32, height: f32 },
@@ -35,7 +36,7 @@ impl ScreenConfig {
             set_fullscreen(FULLSCREEN);
             return ScreenMode::FULLSCREEN;
         }
-        let get_smallest_size = Self::get_smallest_dimension(&(get_primary_screen_size().unwrap().0 as f32), &(get_primary_screen_size().unwrap().1 as f32));
+        let get_smallest_size = snake::get_smallest_dimension(&(get_primary_screen_size().unwrap().0 as f32), &(get_primary_screen_size().unwrap().1 as f32));
         request_new_screen_size(get_smallest_size, get_smallest_size);
         ScreenMode::WINDOWED {
             width: get_smallest_size,
@@ -43,19 +44,14 @@ impl ScreenConfig {
         }
     }
 
-    fn get_smallest_dimension(width: &f32, height: &f32) -> f32 {
-        if width > height {
-            return height.clone();
-        }
-        width.clone()
-    }
 }
 
 pub struct Display {
-    snake_head_png: &'static str,
+    snake_head_png: Image,
     tile_size: f32,
     grid_size: f32,
     grid_pos: (u32, u32),
+    grid_layout: [(f32, f32, Color);(NUM_ROWS*NUM_COLUMNS) as usize]
 }
 
 impl Display {
@@ -64,31 +60,51 @@ impl Display {
     const TILE_DARK: Color = Color::new(0.67, 0.84, 0.32, 1.);
     const BACKGROUNDCOLOR: Color = Color::new(0.34, 0.54, 0.2, 1.);
 
-    pub fn new(screen_config: &ScreenConfig) -> Self {
-        Display {
-            snake_head_png: SNAKE_HEAD_URI,
-            tile_size: Display::calc_tile_size(screen_config),
-            grid_size: Display::calc_grid_size(screen_config),
-            grid_pos: (0, 0),
+    pub fn new(screen_config: &ScreenConfig) -> Result<Display, macroquad::Error> {
+        match Image::from_file_with_format(include_bytes!("assets/snake_head.png"),Some(ImageFormat::Png)) {
+            Ok(snake_head_png) => Ok(Display {
+                snake_head_png,
+                tile_size: Display::calc_tile_size(screen_config),
+                grid_size: Display::calc_grid_size(screen_config),
+                grid_pos: (0, 0),
+                grid_layout: Self::build_grid_layout(Display::calc_tile_size(screen_config)),
+            }),
+            Err(err) => Err(err),
         }
+
     }
 
-    pub fn display_grid(&self) {
-        clear_background(Self::BACKGROUNDCOLOR);
+
+
+    fn build_grid_layout(tile_size : f32) -> [(f32, f32, Color);(NUM_ROWS*NUM_COLUMNS) as usize] {
+        let mut grid  = [(0.,0.,WHITE);(NUM_ROWS*NUM_COLUMNS) as usize];
         let mut x : f32 = 0.;
         let mut y : f32 = 0.;
         let mut color;
-        self.tile_size;
+        let mut tile_num : usize = 0;
+
         for i  in 0..NUM_ROWS  {
             for j in 0..NUM_COLUMNS {
                 // rgba(170, 215, 81)
                 color = if  (i % 2 == 0 && j % 2 == 0) || (i%2== 1 && j%2==1) { Self::TILE_LIGHT } else { Self::TILE_DARK };
-                draw_rectangle(x, y, self.tile_size, self.tile_size, color);
-                x += self.tile_size;
+                //draw_rectangle(x, y, self.tile_size, self.tile_size, color);
+                grid[tile_num] = (x, y, color);
+                tile_num += 1;
+                x += tile_size;
             }
             x = 0.;
-            y += self.tile_size;
+            y += tile_size;
         }
+        return grid;
+    }
+
+    pub fn display_grid(&self) -> () {
+        clear_background(Self::BACKGROUNDCOLOR);
+        let _ : Vec<()> = self.grid_layout.clone().into_iter().map(|(x, y, color)| {
+            draw_rectangle(x, y, self.tile_size.clone(), self.tile_size.clone(), color);
+        }).collect();
+        let t= 1;
+        //draw_rectangle(x, y, self.tile_size, self.tile_size, color);
     }
 
     fn calc_grid_size(screen_config: &ScreenConfig) -> f32 {
@@ -105,18 +121,52 @@ impl Display {
         }
     }
 
-}
-
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn window_ops() {
-        assert_eq!(ScreenConfig::get_smallest_dimension(&2., &2.), 2.);
-        assert_eq!(ScreenConfig::get_smallest_dimension(&3., &2.), 2.);
-        assert_eq!(ScreenConfig::get_smallest_dimension(&2., &3.), 2.);
-        //assert_eq!(Display::calc_tile_size(&16., &600.), 30.);
+    pub fn get_snake_head(&self) -> &Image {
+        &self.snake_head_png
     }
+
+    /**
+    ** To resize snake head correctly
+    **/
+    fn get_snake_head_dimensions(&self) -> (f32, f32) {
+        let width = self.get_snake_head().width as f32; let height = self.get_snake_head().height as f32;
+
+        if width > height {
+            let scale = height / width;
+            (self.tile_size - 2., (self.tile_size - 2.) * scale) // (height, width)
+        }
+        else {
+            let scale = width / height;
+            ((self.tile_size - 2.) * scale, self.tile_size - 2.) // (height, width)
+        }
+    }
+
+    pub fn display_snake_head(&self) {
+        let new_head_dimensions= self.get_snake_head_dimensions();
+        draw_texture_ex(
+            &Texture2D::from_image(self.get_snake_head()),
+            0.0,
+            0.0,
+            WHITE,
+            DrawTextureParams {
+                dest_size : Some(Vec2::new(new_head_dimensions.0,new_head_dimensions.1)),
+                .. Default::default()
+            },
+        );
+    }
+
 }
+
+//
+// #[cfg(test)]
+// mod tests {
+//     use super::*;
+//
+//     #[test]
+//     fn window_ops() {
+//         assert_eq!(ScreenConfig::get_smallest_dimension(&2., &2.), 2.);
+//         assert_eq!(ScreenConfig::get_smallest_dimension(&3., &2.), 2.);
+//         assert_eq!(ScreenConfig::get_smallest_dimension(&2., &3.), 2.);
+//         //assert_eq!(Display::calc_tile_size(&16., &600.), 30.);
+//     }
+// }

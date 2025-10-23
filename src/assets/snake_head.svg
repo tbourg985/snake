@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="200mm"
+   height="150mm"
+   viewBox="0 0 199.99986 149.99985"
+   version="1.1"
+   id="svg5"
+   inkscape:version="1.2.2 (b0a8486541, 2022-12-01)"
+   sodipodi:docname="snake_head.svg"
+   inkscape:export-filename="snake_head.png"
+   inkscape:export-xdpi="250"
+   inkscape:export-ydpi="250"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview7"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="mm"
+     showgrid="false"
+     inkscape:zoom="0.64693624"
+     inkscape:cx="373.29799"
+     inkscape:cy="563.42492"
+     inkscape:window-width="1835"
+     inkscape:window-height="1285"
+     inkscape:window-x="20"
+     inkscape:window-y="20"
+     inkscape:window-maximized="0"
+     inkscape:current-layer="layer1" />
+  <defs
+     id="defs2" />
+  <g
+     inkscape:label="Calque 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <g
+       id="g2964"
+       transform="matrix(1.3719381,0,0,1.3608179,-45.048501,-104.86009)">
+      <circle
+         style="fill:#4774ea;fill-opacity:1;stroke:#ffffff;stroke-width:0;stroke-miterlimit:30;stroke-dasharray:none"
+         id="path111"
+         cx="104.71569"
+         cy="132.01945"
+         r="54.04385" />
+      <circle
+         style="fill:#4774ea;fill-opacity:1;stroke:#ffffff;stroke-width:0;stroke-miterlimit:30;stroke-dasharray:none"
+         id="path111-7"
+         cx="-144.06923"
+         cy="130.99628"
+         r="34.180412"
+         transform="scale(-1,1)" />
+      <circle
+         style="fill:#4774ea;fill-opacity:1;stroke:#ffffff;stroke-width:0;stroke-miterlimit:30;stroke-dasharray:none"
+         id="path111-7-3"
+         cx="-67.988754"
+         cy="132.5627"
+         r="34.180412"
+         transform="scale(-1,1)" />
+      <circle
+         style="fill:#ffffff;fill-opacity:1;stroke:#ffffff;stroke-width:0;stroke-miterlimit:30;stroke-dasharray:none"
+         id="path111-7-3-5"
+         cx="-60.449528"
+         cy="131.91611"
+         transform="matrix(-0.99998152,0.00607903,0.00607903,0.99998152,0,0)"
+         r="21.45454" />
+      <circle
+         style="fill:#ffffff;fill-opacity:1;stroke:#ffffff;stroke-width:0;stroke-miterlimit:30;stroke-dasharray:none"
+         id="path111-7-3-5-6"
+         cx="-151.03482"
+         cy="131.43999"
+         transform="matrix(-0.99998152,0.00607903,0.00607903,0.99998152,0,0)"
+         r="21.45454" />
+      <circle
+         style="fill:#515151;fill-opacity:1;stroke:none;stroke-width:0;stroke-miterlimit:30;stroke-dasharray:none;stroke-opacity:1"
+         id="path111-7-3-5-6-2"
+         cx="-48.344555"
+         cy="133.27423"
+         transform="matrix(-0.99998152,0.00607903,0.00607903,0.99998152,0,0)"
+         r="10.27434" />
+      <circle
+         style="fill:#515151;fill-opacity:1;stroke:none;stroke-width:0;stroke-miterlimit:30;stroke-dasharray:none;stroke-opacity:1"
+         id="path111-7-3-5-6-2-9"
+         cx="-157.48938"
+         cy="131.16415"
+         transform="matrix(-0.99998152,0.00607903,0.00607903,0.99998152,0,0)"
+         r="10.27434" />
+      <circle
+         style="fill:#293fb6;fill-opacity:1;stroke:none;stroke-width:0;stroke-miterlimit:30;stroke-dasharray:none;stroke-opacity:1"
+         id="path2033"
+         cx="80.957893"
+         cy="90.592728"
+         r="3.0195692" />
+      <circle
+         style="fill:#293fb6;fill-opacity:1;stroke:none;stroke-width:0;stroke-miterlimit:30;stroke-dasharray:none;stroke-opacity:1"
+         id="path2033-1"
+         cx="124.68098"
+         cy="89.394394"
+         r="3.0195692" />
+    </g>
+  </g>
+</svg>
