@@ -13,15 +13,11 @@ pub trait Entity {
 
     fn delete(&self) -> ();
 
-    fn move_to(&mut self, direction: Move, grid: &Grid) -> ();
-
     fn default_dimensions(&self, grid: &Grid) -> Dimensions;
 
     fn initialize_params(&mut self, grid: &Grid);
 
     fn refresh_hitbox(&mut self) -> ();
-
-    fn moving(&mut self, grid: &Grid) -> bool;
 
     fn get_entity_png(&self) -> &Image;
 
@@ -33,7 +29,19 @@ pub trait Entity {
 
     fn get_entity_coords_y(&self) -> &f32;
 
+
+}
+
+pub trait Movable {
+
+    fn moving(&mut self, grid: &Grid) -> bool;
+    fn move_to(&mut self, direction: Move, grid: &Grid) -> ();
+
     fn get_direction(&self) -> &Move;
+}
+
+pub trait Item {
+
 }
 
 struct Layout<T> {
@@ -109,8 +117,8 @@ pub struct Snakehead {
 impl Entity for Snakehead {
     fn spawn(x: f32, y : f32,  grid: &Grid) -> Self {
         Snakehead {
-            coords: Coords {x : grid.tile_size * 5., y : grid.tile_size * 5.},
-            moving_to: Coords {x : grid.tile_size * 5.,y : grid.tile_size * 5.},
+            coords: Coords {x : grid.tile_size * 5., y : (grid.tile_size * 5.) + 2. },
+            moving_to: Coords {x : grid.tile_size * 5.,y : (grid.tile_size * 5.) + 2.},
             direction : Move::RIGHT,
             speed: 1.,
             dimensions : Dimensions { width:default::Default::default(), height: default::Default::default() },
@@ -124,52 +132,8 @@ impl Entity for Snakehead {
 
     }
 
-    fn move_to(&mut self, direction: Move, grid: &Grid) -> () {
-        match direction {
-            Move::UP => {
-                match &self.direction {
-                    Move::DOWN => {self.moving_to.y += grid.tile_size;}, // If snake tries to go up but is going down, keep going down
-                    _ => {
-                        self.moving_to.y -= grid.tile_size;
-                        self.direction = direction;
-                    } // Otherwise move is valid : go up
-                }
-            },
-            Move::RIGHT => {
-                match &self.direction {
-                    Move::LEFT => {self.moving_to.x -= grid.tile_size;},
-                    _ => {
-                        self.moving_to.x += grid.tile_size;
-                        self.direction = direction;
-                    }
-                }
-
-            },
-            Move::DOWN => {
-                match &self.direction {
-                    Move::UP => {self.moving_to.y -= grid.tile_size;},
-                    _ => {
-                        self.moving_to.y += grid.tile_size;
-                        self.direction = direction;
-                    }
-                }
-
-            },
-            Move::LEFT => {
-                match &self.direction {
-                    Move::RIGHT => {self.moving_to.x += grid.tile_size;},
-                    _ => {
-                        self.moving_to.x -= grid.tile_size;
-                        self.direction = direction;
-                    }
-                }
-            },
-        }
-        println!("Direction : {:?} and move_to : {:?}",self.direction, self.moving_to);
-    }
-
     /**
-    ** To resize snake head correctly
+    ** To resize png correctly
     **/
     fn default_dimensions(&self, grid: &Grid) -> Dimensions {
         let width = self.get_entity_png().width as f32; let height = self.get_entity_png().height as f32;
@@ -190,8 +154,6 @@ impl Entity for Snakehead {
         Self::refresh_hitbox(self);
     }
 
-
-
     /*
     ** Determine future direction
     ** If snake tries to turn around, keep going in straight line.
@@ -201,6 +163,29 @@ impl Entity for Snakehead {
         self.hitbox_y = Range { start : self.coords.y, end : self.coords.y + self.dimensions.height };
     }
 
+    fn get_entity_png(&self) -> &Image {
+        &self.png
+    }
+
+    fn get_entity_default_dimensions(&self) -> &Dimensions {
+        &self.dimensions
+    }
+
+    fn get_entity_coords(&self) -> &Coords {
+        &self.coords
+    }
+
+    fn get_entity_coords_x(&self) -> &f32 {
+        &self.coords.x
+    }
+
+    fn get_entity_coords_y(&self) -> &f32 {
+        &self.coords.y
+    }
+
+}
+
+impl Movable for Snakehead {
     /*
     ** Continue moving in chosen direction until destination is reached (reached new tile)
      */
@@ -250,30 +235,53 @@ impl Entity for Snakehead {
         true // Destination not reached. Continue moving
     }
 
-    fn get_entity_png(&self) -> &Image {
-        &self.png
-    }
+    fn move_to(&mut self, direction: Move, grid: &Grid) -> () {
+        match direction {
+            Move::UP => {
+                match &self.direction {
+                    Move::DOWN => {self.moving_to.y += grid.tile_size;}, // If snake tries to go up but is going down, keep going down
+                    _ => {
+                        self.moving_to.y -= grid.tile_size;
+                        self.direction = direction;
+                    } // Otherwise move is valid : go up
+                }
+            },
+            Move::RIGHT => {
+                match &self.direction {
+                    Move::LEFT => {self.moving_to.x -= grid.tile_size;},
+                    _ => {
+                        self.moving_to.x += grid.tile_size;
+                        self.direction = direction;
+                    }
+                }
 
-    fn get_entity_default_dimensions(&self) -> &Dimensions {
-        &self.dimensions
-    }
+            },
+            Move::DOWN => {
+                match &self.direction {
+                    Move::UP => {self.moving_to.y -= grid.tile_size;},
+                    _ => {
+                        self.moving_to.y += grid.tile_size;
+                        self.direction = direction;
+                    }
+                }
 
-    fn get_entity_coords(&self) -> &Coords {
-        &self.coords
-    }
-
-    fn get_entity_coords_x(&self) -> &f32 {
-        &self.coords.x
-    }
-
-    fn get_entity_coords_y(&self) -> &f32 {
-        &self.coords.y
+            },
+            Move::LEFT => {
+                match &self.direction {
+                    Move::RIGHT => {self.moving_to.x += grid.tile_size;},
+                    _ => {
+                        self.moving_to.x -= grid.tile_size;
+                        self.direction = direction;
+                    }
+                }
+            },
+        }
+        println!("Direction : {:?} and move_to : {:?}",self.direction, self.moving_to);
     }
 
     fn get_direction(&self) -> &Move {
         &self.direction
     }
-
 }
 
 impl Snakehead {

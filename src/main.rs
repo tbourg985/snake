@@ -17,7 +17,7 @@ const FPS: u64 = 60;
 
 #[macroquad::main("BasicShapes","Texture")]
 async fn main() {
-    use crate::core::Entity;
+    use crate::core::{Entity,Movable,Item};
 
     let screen_config = window::ScreenConfig::new();
 
